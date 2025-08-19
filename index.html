@@ -1,0 +1,133 @@
+<!DOCTYPE html> 
+<!-- Declares this is an HTML5 document -->
+
+<html lang="en"> 
+<!-- Root HTML element, with language set to English -->
+  <head>
+    <!-- Character encoding to UTF-8 (supports all symbols and characters) -->
+    <meta charset="UTF-8" />
+
+    <!-- Responsive viewport: ensures layout scales correctly on mobile devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Title of the web page (appears on browser tab) -->
+    <title>Document</title>
+
+    <!-- ============================= -->
+    <!-- Import Google Font "Open Sans" -->
+    <!-- ============================= -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- Preconnect improves performance by preparing a network connection -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- crossorigin added for fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+
+    <!-- ============================= -->
+    <!-- Custom CSS (our styling rules) -->
+    <!-- ============================= -->
+    <link rel="stylesheet" href="./Css/style.css" />
+
+    <!-- ============================= -->
+    <!-- Bootstrap CSS (framework for layout & utilities) -->
+    <!-- ============================= -->
+    <link rel="stylesheet" href="./Css/bootstrap.css">
+    <!-- Alternative: Bootstrap CDN link (commented out) -->
+    <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"> -->
+  </head>
+
+  <body>
+    <!-- ============================= -->
+    <!-- Container centers card in page -->
+    <!-- ============================= -->
+    <div class="container d-flex justify-content-center align-items-center mt-5">
+      
+      <!-- Weather card with Bootstrap shadow -->
+      <div class="card weather-card shadow-sm">
+        <div class="card-body">
+          
+          <!-- ========== Header Row ========== -->
+          <!-- City name (left) + Time (right) -->
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <!-- Left side heading, dynamic via jQuery -->
+            <h6 id="city" class="text-muted fw-semibold mb-0">CURRENT WEATHER</h6>
+            <!-- Right side current time -->
+            <span id="time" class="small text-muted">--:--</span>
+          </div>
+
+          <!-- Divider line -->
+          <hr class="my-2" />
+
+          <!-- ========== Content Row ========== -->
+          <div class="row">
+            
+            <!-- ============================= -->
+            <!-- LEFT SIDE: Icon + Temperature -->
+            <!-- ============================= -->
+            <div class="col-6 d-flex align-items-center">
+              <!-- Weather SVG icon -->
+              <img src="./assets/7.svg" alt="cloud" class="weather-icon me-2">
+              <div>
+                <!-- Temperature text -->
+                <!-- IDs used so jQuery can update with API values -->
+                <h1 id="temp" class="temperature mb-0">
+                  --<span class="degree">°</span><span class="celsius">C</span>
+                </h1>
+
+                <!-- RealFeel text -->
+                <div id="realFeel" class="real-feel">
+                  RealFeel<span class="reg-symbol">®</span> --°
+                </div>
+              </div>
+            </div>
+
+            <!-- ============================= -->
+            <!-- RIGHT SIDE: Weather details -->
+            <!-- ============================= -->
+            <div class="col-6 small">
+
+              <!-- RealFeel Shade row -->
+              <div class="d-flex justify-content-between py-2 border-bottom">
+                <span>RealFeel Shade<span class="tm-symbol">™</span></span>
+                <span id="realFeelShade" class="fw-bold">--°</span>
+              </div>
+
+              <!-- Wind row -->
+              <div class="d-flex justify-content-between py-2 border-bottom">
+                <span>Wind</span>
+                <span id="wind" class="fw-bold">-- km/h</span>
+              </div>
+
+              <!-- Wind Gusts row -->
+              <div class="d-flex justify-content-between py-2 border-bottom">
+                <span>Wind Gusts</span>
+                <span id="windGusts" class="fw-bold">-- km/h</span>
+              </div>
+
+              <!-- Humidity row -->
+              <div class="d-flex justify-content-between py-2 border-bottom">
+                <span>Humidity</span>
+                <span id="humidity" class="fw-bold">--%</span>
+              </div>
+
+              <!-- Min / Max Temp row -->
+              <div class="d-flex justify-content-between py-2">
+                <span>Min / Max</span>
+                <span id="minMaxTemp" class="fw-bold">--° / --°</span>
+              </div>
+            </div> <!-- End right column -->
+          </div> <!-- End row -->
+        </div> <!-- End card-body -->
+      </div> <!-- End card -->
+    </div> <!-- End container -->
+
+    <!-- ============================= -->
+    <!-- Script includes -->
+    <!-- ============================= -->
+
+    <!-- Local jQuery library -->
+    <script src="./jquery-3.7.1.min.js"></script>
+
+    <!-- Our custom script (fetches API and updates card) -->
+    <script src="./script.js"></script>
+  </body>
+</html>

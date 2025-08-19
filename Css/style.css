@@ -1,0 +1,73 @@
+/* ============================= */
+/* Global Page Styles            */
+/* ============================= */
+body {
+   font-family: "Open Sans", sans-serif; /* Apply imported font */
+   background-color: #f8f9fa;            /* Light gray background */
+}
+
+/* ============================= */
+/* Weather Card Styles           */
+/* ============================= */
+.weather-card {
+  width: 36rem;              /* Fixed card width (576px) */
+  height: 17rem;             /* Fixed card height (increase if needed) */
+  border-radius: 10px;       /* Rounded corners */
+  border: 1px solid #e0e0e0; /* Light border for separation */
+  padding: 15px;             /* Space inside the card */
+}
+
+/* Weather icon image size */
+.weather-icon {
+  width: 65px;  /* Fixed icon width */
+  height: 65px; /* Fixed icon height */
+}
+
+/* ============================= */
+/* Temperature Styles            */
+/* ============================= */
+.temperature {
+  font-size: 84px;    /* Very large number */
+  font-weight: 700;   /* Bold weight */
+  color: #000;        /* Black text */
+  line-height: 1;     /* Compact line height */
+}
+
+/* Degree (°) styling */
+.degree {
+  font-size: 40px;        /* Smaller than main temp */
+  vertical-align: super;  /* Align above baseline */
+  color: #000;            /* Black color */
+  margin-left: 2px;       /* Slight gap from number */
+}
+
+/* Celsius (C) styling */
+.celsius {
+  font-size: 25px;     /* Slightly smaller than ° */
+  color: gray;         /* Gray color */
+  margin-left: -15px;  /* Pull C closer to ° */
+  margin-bottom: 10px; /* Slightly lower for alignment */
+}
+
+/* ============================= */
+/* RealFeel Text                 */
+/* ============================= */
+.real-feel {
+  font-size: 0.95rem;  /* Small font size */
+  color: #555;         /* Dark gray text */
+  margin-top: 4px;     /* Spacing from temp */
+}
+
+/* Registered trademark (®) styling */
+.real-feel .reg-symbol {
+  font-size: 0.6rem;       /* Tiny size */
+  vertical-align: super;   /* Superscript */
+  margin-left: 2px;        /* Space from text */
+}
+
+/* Trademark (™) styling */
+.tm-symbol {
+  font-size: 0.6rem;       /* Tiny size */
+  vertical-align: super;   /* Superscript */
+  margin-left: 2px;        /* Space from text */
+}
