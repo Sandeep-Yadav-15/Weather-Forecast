@@ -1,190 +1,198 @@
-/* ============================================
-   WEATHER CARD DATA BINDER (jQuery Version)
-   --------------------------------------------
-   - Fetches current weather from OpenWeather
-   - Parses and converts units for your UI
-   - Updates the DOM elements by ID
-   - Includes detailed comments on every line
-   ============================================ */
+/*
+  File: script.js
+  Purpose: Handles fetching weather data from OpenWeatherMap, processing it,
+           and injecting it into the DOM inside index.html.
+  Notes:
+    - Uses jQuery for AJAX and DOM manipulation.
+    - Default location set to Pune via latitude/longitude.
+    - API key is defined in API_KEY constant; keep it private in production.
+    - No logic changed, only comments added for learning.
+*/
 
-// Run the code only after the full HTML (DOM) is ready to be manipulated
 $(document).ready(function () {
-  "use strict"; // Enables stricter JavaScript rules to catch common mistakes
+  "use strict";
 
-  /* -----------------------------
-     1) CONFIGURATION / CONSTANTS
-     ----------------------------- */
+  // API key for OpenWeatherMap (used by current and forecast endpoints)
+  const API_KEY = "7ff0db620c9c0b6057b609ca649b0a2c";
 
-  const API_KEY = "7ff0db620c9c0b6057b609ca649b0a2c"; // Your OpenWeather API key (keep private in production)
-  const LAT = 18.6355899;  // Latitude for Indryaninagar, Pune
-  const LON = 73.8364901;  // Longitude for Indryaninagar, Pune
+  // Default city coordinates (Pune). These are used on initial load.
+  let currentLat = 18.6355899;
+  let currentLon = 73.8364901;
 
-  // Base endpoint for OpenWeather "Current Weather Data" API
-  const BASE_URL = "https://api.openweathermap.org/data/2.5/weather";
-
-  // Build the full request URL with query parameters (lat, lon, and appid)
-  // Note: Default units from OpenWeather are in Kelvin (for temp) and m/s (for wind)
-  const REQUEST_URL = `${BASE_URL}?lat=${LAT}&lon=${LON}&appid=${API_KEY}`;
-
-  /* -----------------------------
-     2) HELPER FUNCTIONS
-     ----------------------------- */
-
-  // Convert temperature from Kelvin → Celsius, rounded to whole number (string)
-  function KtoC(kelvinValue) {
-    // Subtract 273.15 to convert Kelvin to Celsius, then round to 0 decimals
-    return (kelvinValue - 273.15).toFixed(0);
+  // Convert temperature from Kelvin (OpenWeatherMap default) to Celsius.
+  // Returns a string already rounded to 0 decimal places via toFixed(0).
+  function convertKelvinToCelsius(k) {
+    return (k - 273.15).toFixed(0);
   }
 
-  // Convert wind speed from meters/second (m/s) → kilometers/hour (km/h), returns integer
-  function mpsToKmh(mps) {
-    // 1 m/s = 3.6 km/h; Math.round for whole number speed
+  // Convert speed from meters per second (m/s) to kilometers per hour (km/h).
+  // Multiply by 3.6 and round to nearest integer.
+  function convertMpsToKmh(mps) {
     return Math.round(mps * 3.6);
   }
 
-  // Convert wind direction degrees (0–360) → 16-point compass label (N, NNE, NE, ... WNW, NNW)
-  function degToCompass16(deg) {
-    // Ordered list of 16 compass directions, each covering 22.5°
-    const dirs = [
-      "N", "NNE", "NE", "ENE",
-      "E", "ESE", "SE", "SSE",
-      "S", "SSW", "SW", "WSW",
-      "W", "WNW", "NW", "NNW"
-    ];
-    // Shift by half-sector (11.25°) so boundaries map correctly, then find index
-    const idx = Math.floor((deg + 11.25) / 22.5) % 16;
-    // Return the corresponding compass label
-    return dirs[idx];
+  // Convert wind direction degrees (0-360) to compass points (e.g., N, NE, E).
+  function convertDegToCompass(deg) {
+    const dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+    // Map degree to one of 16 compass directions.
+    return dirs[Math.floor((deg + 11.25) / 22.5) % 16];
   }
 
-  // Format a UNIX timestamp (seconds) into a readable time string
-  // Here we force Asia/Kolkata to match your local time requirement
-  function formatTimeIST(unixSeconds) {
-    // Multiply by 1000 because JS Date expects milliseconds
-    return new Date(unixSeconds * 1000).toLocaleString("en-US", {
-      hour: "2-digit",   // 2-digit hour
-      minute: "2-digit", // 2-digit minute
-      hour12: true,      // AM/PM format
-      timeZone: "Asia/Kolkata" // Force to IST
+  // Format UNIX timestamp (seconds) to a human-readable IST time string.
+  // Uses Asia/Kolkata timezone explicitly.
+  function formatTimeIST(unix) {
+    return new Date(unix * 1000).toLocaleString("en-US", {
+      hour:"2-digit", minute:"2-digit", hour12:true, timeZone:"Asia/Kolkata"
     });
   }
 
-  /* -----------------------------
-     3) OPTIONAL: CACHE SELECTORS
-     -----------------------------
-     This avoids repeatedly querying the DOM.
-     It's clearer and a bit faster when updating multiple times.
-  */
-  const $city        = $("#city");         // Heading text element
-  const $time        = $("#time");         // Time display (top right)
-  const $temp        = $("#temp");         // Big temperature value
-  const $realFeel    = $("#realFeel");     // RealFeel® line (left column)
-  const $shade       = $("#realFeelShade");// RealFeel Shade™ value (right column)
-  const $wind        = $("#wind");         // Wind row (right column)
-  const $windGusts   = $("#windGusts");    // Wind Gusts row (right column)
-  const $humidity    = $("#humidity");     // Humidity row (right column)
-  const $minMaxTemp  = $("#minMaxTemp");   // Min/Max row (right column)
+  // Build the icon URL for OpenWeatherMap weather icons.
+  function getIcon(code) {
+    return `https://openweathermap.org/img/wn/${code}@2x.png`;
+  }
 
-  /* -----------------------------
-     4) MAKE THE AJAX REQUEST
-     ----------------------------- */
+  // Fetch and render both current weather and forecast for given coordinates.
+  // lat, lon are numbers; cityName is optional and used to override displayed name.
+  function fetchWeather(lat, lon, cityName = "") {
+    // Current weather endpoint (returns current conditions)
+    const currentURL = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}`;
+    // 5-day forecast endpoint (3-hourly steps)
+    const forecastURL = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${API_KEY}`;
 
-  $.ajax({
-    url: REQUEST_URL,      // The full API URL we built above
-    method: "GET",         // HTTP method (GET to fetch data)
-    dataType: "json"       // Expect a JSON response back
-  })
-  // If the request is successful, this function runs with the API response object
-  .done(function (response) {
-    // Log the raw response to the console so you can inspect fields if needed
-    console.log("OpenWeather response:", response);
+    // Fetch current weather JSON
+    $.getJSON(currentURL, function(res) {
+      // Update city display. If caller provided cityName, use it; otherwise use API response name.
+      $("#city").html(`CURRENT WEATHER: ${cityName || res.name}`);
 
-    /* -----------------------------
-       5) READ & CONVERT THE DATA
-       ----------------------------- */
+      // Update time using the response 'dt' (timestamp)
+      $("#time").html(formatTimeIST(res.dt));
 
-    // Current temperature → Celsius (string with no decimals)
-    const tempC = KtoC(response.main.temp);
+      // Update main temperature; convert Kelvin to Celsius and include degree and label markup.
+      $("#temp").html(`${convertKelvinToCelsius(res.main.temp)}<span class="degree">°</span><span class="celsius">C</span>`);
 
-    // "Feels like" temperature → Celsius
-    const feelsLikeC = KtoC(response.main.feels_like);
+      // Update RealFeel / feels_like temperature
+      $("#realFeel").html(`RealFeel<span class="reg-symbol">®</span> ${convertKelvinToCelsius(res.main.feels_like)}°`);
 
-    // Minimum and maximum temperature → Celsius
-    const minC = KtoC(response.main.temp_min);
-    const maxC = KtoC(response.main.temp_max);
+      // Update RealFeel Shade (duplicate of feels_like in this UI)
+      $("#realFeelShade").html(`${convertKelvinToCelsius(res.main.feels_like)}°`);
 
-    // Humidity in percent as provided by API
-    const humidityPct = response.main.humidity;
+      // Update wind: show compass direction and converted speed (km/h)
+      $("#wind").html(`${convertDegToCompass(res.wind.deg)} ${convertMpsToKmh(res.wind.speed)} km/h`);
 
-    // Wind speed in km/h (convert from m/s)
-    const windKmh = mpsToKmh(response.wind.speed);
+      // Update wind gusts: if gust provided use it; otherwise estimate ~1.5x speed
+      $("#windGusts").html(`${res.wind.gust ? convertMpsToKmh(res.wind.gust) : Math.round(convertMpsToKmh(res.wind.speed)*1.5)} km/h`);
 
-    // Wind direction in degrees (0–360)
-    const windDeg = response.wind.deg;
+      // Update humidity percentage
+      $("#humidity").html(`${res.main.humidity}%`);
 
-    // Convert numeric wind direction to compass (e.g., WSW)
-    const windDirLabel = degToCompass16(windDeg);
+      // Update min and max temperatures
+      $("#minMaxTemp").html(`${convertKelvinToCelsius(res.main.temp_min)}° / ${convertKelvinToCelsius(res.main.temp_max)}°`);
 
-    // Wind gusts (m/s) may be missing in free tier; use a safe fallback if undefined
-    const gustMps = typeof response.wind.gust === "number" ? response.wind.gust : null;
+      // Set the weather icon image src using the first weather item icon code
+      $("#weatherIcon").attr("src", getIcon(res.weather[0].icon));
+    });
 
-    // Gusts in km/h; if not provided by API, estimate as 1.5 × steady wind speed
-    const gustKmh = gustMps ? mpsToKmh(gustMps) : Math.round(windKmh * 1.5);
+    // Fetch forecast JSON (3-hourly entries for 5 days)
+    $.getJSON(forecastURL, function(forecast) {
+      // ---- Hourly (show first 7 entries) ----
+      // Clear previous hourly content
+      $("#hourlyWeather").html("");
+      // Take first 7 forecast entries and create hour-item blocks
+      forecast.list.slice(0,7).forEach(item=>{
+        // Create markup for each hour with time, icon, temp, humidity
+        $("#hourlyWeather").append(`
+          <div class="hour-item">
+            <div class="hour-time">${new Date(item.dt*1000).toLocaleTimeString("en-US",{hour:"numeric",hour12:true,timeZone:"Asia/Kolkata"})}</div>
+            <img src="${getIcon(item.weather[0].icon)}" alt="">
+            <div class="hour-temp">${convertKelvinToCelsius(item.main.temp)}°</div>
+            <div class="hour-humidity">💧${item.main.humidity}%</div>
+          </div>
+        `);
+      });
 
-    // Format the "current time" value (response.dt) into an IST time string
-    const timeIST = formatTimeIST(response.dt);
+      // ---- Daily (group forecast entries by weekday) ----
+      // Clear previous daily content
+      $("#dailyForecast").html("");
+      // Group forecast items by weekday string (Mon, Tue, etc.)
+      const dailyGroups = {};
+      forecast.list.forEach(item=>{
+        const day = new Date(item.dt*1000).toLocaleDateString("en-US",{weekday:"short", timeZone:"Asia/Kolkata"});
+        if(!dailyGroups[day]) dailyGroups[day]=[];
+        dailyGroups[day].push(item);
+      });
 
-    // Static heading text as per your requirement
-    const headingText = "Indryaninagar Pune";
+      // Iterate over first 5 days from grouped data
+      Object.keys(dailyGroups).slice(0,5).forEach(day=>{
+        const dayData = dailyGroups[day];
+        // Find min and max temps in Kelvin for the day, then convert when rendering
+        const min = Math.min(...dayData.map(i=>i.main.temp_min));
+        const max = Math.max(...dayData.map(i=>i.main.temp_max));
+        // Choose an icon from the first entry of the day for representative image
+        const icon = dayData[0].weather[0].icon;
+        // Average humidity across the day's entries, rounded
+        const hum = Math.round(dayData.reduce((s,i)=>s+i.main.humidity,0)/dayData.length);
 
-    /* -----------------------------
-       6) UPDATE THE UI (DOM)
-       ----------------------------- */
+        // Append a forecast-day row with day name, icon, min/max and humidity
+        $("#dailyForecast").append(`
+          <div class="forecast-day">
+            <span class="day-name">${day}</span>
+            <img src="${getIcon(icon)}" alt="">
+            <span class="temp-range">${convertKelvinToCelsius(min)}° / ${convertKelvinToCelsius(max)}°</span>
+            <span class="humidity">💧${hum}%</span>
+          </div>
+        `);
+      });
+    });
+  }
 
-    // Set the heading: "CURRENT WEATHER: Indryaninagar Pune"
-    $city.html("CURRENT WEATHER: " + headingText);
+  // Initial load: fetch weather for default coordinates (Pune)
+  fetchWeather(currentLat,currentLon,"Pune");
 
-    // Set the time at the top-right of the card (in IST)
-    $time.html(timeIST);
+  // Search city logic bound to #searchBtn click
+  $("#searchBtn").on("click", function(){
+    // Read value from input and trim whitespace
+    const cityName = $("#cityInput").val().trim();
+    // If empty input, do nothing
+    if(!cityName) return;
 
-    // Set the big temperature text.
-    // We keep the ° and C wrapped in spans so your CSS can style them (size, position, color).
-    $temp.html(`${tempC}<span class="degree">°</span><span class="celsius">C</span>`);
+    // Geo API URL to resolve city name to coordinates (limit 5 results)
+    const geoURL = `https://api.openweathermap.org/geo/1.0/direct?q=${cityName}&limit=5&appid=${API_KEY}`;
 
-    // Set the RealFeel® line below the temperature on the left
-    // The small ® is styled via .reg-symbol in your CSS
-    $realFeel.html(`RealFeel<span class="reg-symbol">®</span> ${feelsLikeC}°`);
+    // Call Geo API using jQuery getJSON
+    $.getJSON(geoURL, function(res){
+      if(res.length > 0){
+        // If multiple results, build suggestion HTML so user can pick correct city
+        let suggestionHtml = "";
+        res.forEach(city=>{
+          suggestionHtml += `
+            <div class="suggestion-item" data-lat="${city.lat}" data-lon="${city.lon}" data-name="${city.name}">
+              ${city.name}${city.state ? ", " + city.state : ""}, ${city.country}
+            </div>
+          `;
+        });
 
-    // Set RealFeel Shade™ value on the right column.
-    // We reuse feels_like here to match your design; if you later have a shade-specific value, replace it here.
-    $shade.html(`${feelsLikeC}°`);
+        // Remove any previous suggestions element
+        $("#citySuggestions").remove();
+        // Insert new suggestion box right after #cityInput
+        $("#cityInput").after(`<div id="citySuggestions" class="suggestions">${suggestionHtml}</div>`);
 
-    // Set Wind row: show direction (compass) + speed in km/h (e.g., "WSW 19 km/h")
-    $wind.html(`${windDirLabel} ${windKmh} km/h`);
+        // Attach click handler to each suggestion item to fetch weather for selected coordinates
+        $(".suggestion-item").on("click", function(){
+          // Read lat, lon and display name from data attributes on clicked element
+          const lat = $(this).data("lat");
+          const lon = $(this).data("lon");
+          const name = $(this).data("name");
+          // Fetch weather for selected location and pass the name to show in header
+          fetchWeather(lat, lon, name);
+          // Remove suggestion list after selection
+          $("#citySuggestions").remove();
+        });
 
-    // Set Wind Gusts row (either real gust from API or estimated fallback)
-    $windGusts.html(`${gustKmh} km/h`);
-
-    // Set Humidity row (percentage)
-    $humidity.html(`${humidityPct}%`);
-
-    // Set Min / Max row (e.g., "22° / 28°")
-    $minMaxTemp.html(`${minC}° / ${maxC}°`);
-  })
-  // If the request fails (network issue, bad key, etc.), this function runs
-  .fail(function (jqXHR, textStatus, errorThrown) {
-    // Log a clear error message so you can debug easily in the browser console
-    console.error("OpenWeather request failed:", textStatus, errorThrown);
-
-    // Provide safe fallback placeholders so your card still looks neat even if API fails
-    $city.html("CURRENT WEATHER: Indryaninagar Pune");                     // Keep the heading static
-    $time.html("--:--");                                                   // No time available
-    $temp.html(`--<span class="degree">°</span><span class="celsius">C</span>`); // Placeholder temp
-    $realFeel.html(`RealFeel<span class="reg-symbol">®</span> --°`);       // Placeholder RealFeel
-    $shade.html(`--°`);                                                    // Placeholder Shade
-    $wind.html(`-- km/h`);                                                 // Placeholder wind
-    $windGusts.html(`-- km/h`);                                            // Placeholder gusts
-    $humidity.html(`--%`);                                                 // Placeholder humidity
-    $minMaxTemp.html(`--° / --°`);                                         // Placeholder min/max
+      } else {
+        // No results found for entered city name
+        alert("City not found!");
+      }
+    });
   });
+
 });

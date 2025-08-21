@@ -1,133 +1,149 @@
-<!DOCTYPE html> 
-<!-- Declares this is an HTML5 document -->
+<!--
+  File: index.html
+  Purpose: Main HTML page for the Weather App.
+  Usage:
+    - Loads Google font, Bootstrap CSS and the custom stylesheet (./Css/style.css).
+    - Provides the HTML structure for: search bar, current weather card, hourly card and 5-day forecast card.
+    - Loads jQuery and script.js at the end. script.js makes API calls to OpenWeatherMap and injects data into the DOM.
+    - To run locally: make sure ./Css/bootstrap.css, ./Css/style.css, jquery-3.7.1.min.js and script.js are present at the referenced paths.
+-->
 
-<html lang="en"> 
-<!-- Root HTML element, with language set to English -->
-  <head>
-    <!-- Character encoding to UTF-8 (supports all symbols and characters) -->
-    <meta charset="UTF-8" />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Character encoding for the page -->
+  <meta charset="UTF-8" />
+  <!-- Responsive viewport so layout scales on mobile -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!-- Title shown in browser tab -->
+  <title>Weather App</title>
 
-    <!-- Responsive viewport: ensures layout scales correctly on mobile devices -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google Font preconnect for performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <!-- Preconnect to fonts.gstatic for faster font loading -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Load Open Sans font with weights used in CSS -->
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 
-    <!-- Title of the web page (appears on browser tab) -->
-    <title>Document</title>
+  <!-- Bootstrap CSS (local file in ./Css/) -->
+  <link rel="stylesheet" href="./Css/bootstrap.css">
 
-    <!-- ============================= -->
-    <!-- Import Google Font "Open Sans" -->
-    <!-- ============================= -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <!-- Preconnect improves performance by preparing a network connection -->
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- crossorigin added for fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+  <!-- Custom CSS (local file in ./Css/) -->
+  <link rel="stylesheet" href="./Css/style.css"/>
+</head>
+<body>
 
-    <!-- ============================= -->
-    <!-- Custom CSS (our styling rules) -->
-    <!-- ============================= -->
-    <link rel="stylesheet" href="./Css/style.css" />
+  
 
-    <!-- ============================= -->
-    <!-- Bootstrap CSS (framework for layout & utilities) -->
-    <!-- ============================= -->
-    <link rel="stylesheet" href="./Css/bootstrap.css">
-    <!-- Alternative: Bootstrap CDN link (commented out) -->
-    <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"> -->
-  </head>
 
-  <body>
-    <!-- ============================= -->
-    <!-- Container centers card in page -->
-    <!-- ============================= -->
-    <div class="container d-flex justify-content-center align-items-center mt-5">
-      
-      <!-- Weather card with Bootstrap shadow -->
-      <div class="card weather-card shadow-sm">
+  <!-- Bootstrap container with vertical spacing -->
+  <div class="container my-5">
+    <!-- Project Title Box -->
+<div class="card shadow-sm text-center mb-4" style="border-radius: 15px; border: none;">
+  <div class="card-body">
+    <h1 class="fw-bold mb-1" style="color:#2c3e50;">🌤 Weather App</h1>
+    <p class="text-muted mb-0">My Personal Weather Forecast Project</p>
+  </div>
+</div>
+    <!-- Search Bar: centered horizontally, relative positioning so suggestion box can be absolute -->
+    <div class="d-flex justify-content-center mb-4 position-relative">
+      <!-- Text input for city name; id used by script.js to read value -->
+      <input type="text" id="cityInput" class="form-control w-50" placeholder="Search City (e.g. Pune)">
+      <!-- Button triggers search; script binds click handler to #searchBtn -->
+      <button id="searchBtn" class="btn btn-primary">Search</button>
+    </div>
+
+    <!-- Wrapper for weather cards, centered and stacked -->
+    <div class="d-flex flex-column align-items-center">
+
+      <!-- CURRENT WEATHER card -->
+      <div class="card weather-card shadow-sm mb-4">
         <div class="card-body">
-          
-          <!-- ========== Header Row ========== -->
-          <!-- City name (left) + Time (right) -->
+          <!-- Header row: left shows city/title, right shows time -->
           <div class="d-flex justify-content-between align-items-center mb-2">
-            <!-- Left side heading, dynamic via jQuery -->
+            <!-- City name / heading; updated by script.js (#city) -->
             <h6 id="city" class="text-muted fw-semibold mb-0">CURRENT WEATHER</h6>
-            <!-- Right side current time -->
+            <!-- Time stamp for current data; updated by script.js (#time) -->
             <span id="time" class="small text-muted">--:--</span>
           </div>
+          <!-- Horizontal rule for separation -->
+          <hr class="my-2"/>
 
-          <!-- Divider line -->
-          <hr class="my-2" />
-
-          <!-- ========== Content Row ========== -->
           <div class="row">
-            
-            <!-- ============================= -->
-            <!-- LEFT SIDE: Icon + Temperature -->
-            <!-- ============================= -->
+            <!-- Left column: large icon and big temperature -->
             <div class="col-6 d-flex align-items-center">
-              <!-- Weather SVG icon -->
-              <img src="./assets/7.svg" alt="cloud" class="weather-icon me-2">
+              <!-- Weather icon image src set by script.js (#weatherIcon) -->
+              <img id="weatherIcon" src="" alt="icon" class="weather-icon me-2">
               <div>
-                <!-- Temperature text -->
-                <!-- IDs used so jQuery can update with API values -->
+                <!-- Big temperature element, updated by script.js (#temp) -->
                 <h1 id="temp" class="temperature mb-0">
                   --<span class="degree">°</span><span class="celsius">C</span>
                 </h1>
-
-                <!-- RealFeel text -->
+                <!-- RealFeel text updated by script.js (#realFeel) -->
                 <div id="realFeel" class="real-feel">
                   RealFeel<span class="reg-symbol">®</span> --°
                 </div>
               </div>
             </div>
 
-            <!-- ============================= -->
-            <!-- RIGHT SIDE: Weather details -->
-            <!-- ============================= -->
+            <!-- Right column: smaller details like wind, humidity -->
             <div class="col-6 small">
-
-              <!-- RealFeel Shade row -->
+              <!-- Each row is a label and value pair; values updated by script.js -->
               <div class="d-flex justify-content-between py-2 border-bottom">
                 <span>RealFeel Shade<span class="tm-symbol">™</span></span>
                 <span id="realFeelShade" class="fw-bold">--°</span>
               </div>
-
-              <!-- Wind row -->
               <div class="d-flex justify-content-between py-2 border-bottom">
                 <span>Wind</span>
                 <span id="wind" class="fw-bold">-- km/h</span>
               </div>
-
-              <!-- Wind Gusts row -->
               <div class="d-flex justify-content-between py-2 border-bottom">
                 <span>Wind Gusts</span>
                 <span id="windGusts" class="fw-bold">-- km/h</span>
               </div>
-
-              <!-- Humidity row -->
               <div class="d-flex justify-content-between py-2 border-bottom">
                 <span>Humidity</span>
                 <span id="humidity" class="fw-bold">--%</span>
               </div>
-
-              <!-- Min / Max Temp row -->
               <div class="d-flex justify-content-between py-2">
                 <span>Min / Max</span>
                 <span id="minMaxTemp" class="fw-bold">--° / --°</span>
               </div>
-            </div> <!-- End right column -->
-          </div> <!-- End row -->
-        </div> <!-- End card-body -->
-      </div> <!-- End card -->
-    </div> <!-- End container -->
+            </div>
+          </div>
+        </div>
+      </div>
 
-    <!-- ============================= -->
-    <!-- Script includes -->
-    <!-- ============================= -->
+      <!-- HOURLY WEATHER card -->
+      <div class="card weather-card shadow-sm mb-4">
+        <div class="card-body">
+          <!-- Title -->
+          <h6 class="text-muted fw-semibold mb-3">HOURLY WEATHER</h6>
+          <!-- Container where hourly items are injected by script.js (#hourlyWeather) -->
+          <div id="hourlyWeather" class="d-flex overflow-auto">
+            <!-- Injected by script.js -->
+          </div>
+        </div>
+      </div>
 
-    <!-- Local jQuery library -->
-    <script src="./jquery-3.7.1.min.js"></script>
+      <!-- 5-DAY FORECAST card -->
+      <div class="card weather-card shadow-sm">
+        <div class="card-body">
+          <!-- Title -->
+          <h6 class="text-muted fw-semibold mb-3">5-DAY FORECAST</h6>
+          <!-- Container where daily forecast rows are injected by script.js (#dailyForecast) -->
+          <div id="dailyForecast">
+            <!-- Injected by script.js -->
+          </div>
+        </div>
+      </div>
 
-    <!-- Our custom script (fetches API and updates card) -->
-    <script src="./script.js"></script>
-  </body>
+    </div>
+  </div>
+
+  <!-- jQuery (local file) -->
+  <script src="./jquery-3.7.1.min.js"></script>
+  <!-- Main script that handles API calls and DOM updates -->
+  <script src="./script.js"></script>
+</body>
 </html>

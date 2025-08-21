@@ -1,73 +1,327 @@
-/* ============================= */
-/* Global Page Styles            */
-/* ============================= */
+/*
+  File: style.css
+  Purpose: Styling for the Weather App UI.
+  Usage notes:
+    - Provides base font, colors, and spacing.
+    - Styles the "weather-card" used for the three main cards.
+    - Styles hourly forecast items and daily forecast rows.
+    - Styles search input and suggestion dropdown.
+*/
+
+/* Base */
 body {
-   font-family: "Open Sans", sans-serif; /* Apply imported font */
-   background-color: #f8f9fa;            /* Light gray background */
+  /* Set readable system font fallback and Google font 'Open Sans' */
+  font-family: "Open Sans", sans-serif;
+  /* Light grey page background */
+  background-color: #f4f6f9;
+  /* Default text color */
+  color: #333;
+  /* Remove default browser margin */
+  margin: 0;
+  /* Remove default browser padding */
+  padding: 0;
 }
 
-/* ============================= */
-/* Weather Card Styles           */
-/* ============================= */
+/* Weather Card */
+/* .weather-card: the main card container used repeatedly */
 .weather-card {
-  width: 36rem;              /* Fixed card width (576px) */
-  height: 17rem;             /* Fixed card height (increase if needed) */
-  border-radius: 10px;       /* Rounded corners */
-  border: 1px solid #e0e0e0; /* Light border for separation */
-  padding: 15px;             /* Space inside the card */
+  width: 38rem;                   /* fixed width for consistent card sizes */
+  border-radius: 15px;           /* rounded corners */
+  border: none;                  /* no border line (uses box-shadow instead) */
+  background: #fff;              /* white card background */
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08); /* subtle shadow for elevation */
+  margin-bottom: 20px;           /* spacing below each card */
+  transition: transform 0.2s ease-in-out; /* small hover transform */
+}
+.weather-card:hover {
+  /* Slight lift on hover for visual feedback */
+  transform: translateY(-2px);
 }
 
-/* Weather icon image size */
+/* Header inside weather-card */
+.weather-card h6 {
+  font-weight: 700; /* bold for section headings */
+  color: #444;      /* slightly darker than body text */
+}
+
+/* Weather Icon */
+/* Controls size of the main weather icon image */
 .weather-icon {
-  width: 65px;  /* Fixed icon width */
-  height: 65px; /* Fixed icon height */
+  width: 75px;
+  height: 75px;
 }
 
-/* ============================= */
-/* Temperature Styles            */
-/* ============================= */
+/* Temperature */
+/* Big temperature display styling */
 .temperature {
-  font-size: 84px;    /* Very large number */
-  font-weight: 700;   /* Bold weight */
-  color: #000;        /* Black text */
-  line-height: 1;     /* Compact line height */
+  font-size: 72px;   /* very large for emphasis */
+  font-weight: 700;  /* bold */
+  color: #222;       /* dark color for contrast */
+  line-height: 1;    /* tighten line height */
 }
-
-/* Degree (°) styling */
+/* Degree symbol size */
 .degree {
-  font-size: 40px;        /* Smaller than main temp */
-  vertical-align: super;  /* Align above baseline */
-  color: #000;            /* Black color */
-  margin-left: 2px;       /* Slight gap from number */
+  font-size: 32px;
+  vertical-align: super;
+  color: #000;
+  margin-left: 2px;
 }
-
-/* Celsius (C) styling */
+/* Celsius label styling */
 .celsius {
-  font-size: 25px;     /* Slightly smaller than ° */
-  color: gray;         /* Gray color */
-  margin-left: -15px;  /* Pull C closer to ° */
-  margin-bottom: 10px; /* Slightly lower for alignment */
+  font-size: 22px;
+  color: gray;
+  margin-left: -10px;
 }
 
-/* ============================= */
-/* RealFeel Text                 */
-/* ============================= */
+/* RealFeel */
+/* Small descriptive text for "RealFeel" */
 .real-feel {
-  font-size: 0.95rem;  /* Small font size */
-  color: #555;         /* Dark gray text */
-  margin-top: 4px;     /* Spacing from temp */
+  font-size: 0.95rem;
+  color: #666;
+  margin-top: 4px;
 }
-
-/* Registered trademark (®) styling */
-.real-feel .reg-symbol {
-  font-size: 0.6rem;       /* Tiny size */
-  vertical-align: super;   /* Superscript */
-  margin-left: 2px;        /* Space from text */
-}
-
-/* Trademark (™) styling */
+/* Registered and trademark symbol sizes */
+.reg-symbol,
 .tm-symbol {
-  font-size: 0.6rem;       /* Tiny size */
-  vertical-align: super;   /* Superscript */
-  margin-left: 2px;        /* Space from text */
+  font-size: 0.6rem;
+  vertical-align: super;
+  margin-left: 2px;
+}
+
+/* Hourly Forecast container */
+/* #hourlyWeather uses flex to place hour cards horizontally and allows horizontal scroll */
+#hourlyWeather {
+  display: flex;
+  gap: 16px;           /* space between hour items */
+  overflow-x: auto;    /* allow horizontal scrolling if overflow */
+  padding-bottom: 6px; /* small padding to avoid clipping scrollbar */
+}
+/* Individual hour card */
+.hour-item {
+  flex: 0 0 auto;                 /* prevent shrinking, keep at min-width */
+  min-width: 80px;                /* minimum width per hour item */
+  text-align: center;             /* center content */
+  background: #fafafa;            /* slightly off-white background */
+  border-radius: 12px;            /* rounded corners */
+  padding: 10px 6px;              /* internal spacing */
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06); /* subtle shadow */
+}
+/* Hour icon size inside hour-item */
+.hour-item img {
+  width: 50px;
+  height: 50px;
+}
+/* Time label inside hour item */
+.hour-time {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 5px;
+  color: #444;
+}
+/* Hour temperature styling */
+.hour-temp {
+  font-size: 18px;
+  font-weight: 700;
+  color: #222;
+}
+/* Small humidity text */
+.hour-humidity {
+  font-size: 12px;
+  color: #666;
+  margin-top: 2px;
+}
+
+/* Daily Forecast rows */
+/* Each .forecast-day is a horizontal row with space-between alignment */
+#dailyForecast .forecast-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee; /* divider between days */
+}
+/* Remove divider for last day */
+#dailyForecast .forecast-day:last-child {
+  border-bottom: none;
+}
+/* Day name column (e.g., Mon, Tue) */
+#dailyForecast .day-name {
+  font-weight: 600;
+  color: #444;
+  width: 100px; /* fixed width so other columns align */
+}
+/* Icon inside daily forecast */
+#dailyForecast img {
+  width: 45px;
+  height: 45px;
+  margin: 0 12px;
+}
+/* Min / Max temperature range styling */
+#dailyForecast .temp-range {
+  font-weight: 600;
+  font-size: 15px;
+  color: #222;
+}
+/* Humidity small text */
+#dailyForecast .humidity {
+  font-size: 13px;
+  color: #666;
+}
+
+/* Search Bar */
+/* Rounded left side for input to match the paired search button */
+#cityInput {
+  border-radius: 12px 0 0 12px;
+  border: 1px solid #ddd;
+}
+/* Right-side button rounded to match input */
+#searchBtn {
+  border-radius: 0 12px 12px 0;
+  padding: 0 20px;
+}
+
+/* Suggestion dropdown */
+/* Dropdown that appears under the input with suggestions from the Geo API */
+.suggestions {
+  background: #fff;
+  border: 1px solid #ddd;
+  max-height: 200px;
+  overflow-y: auto;
+  width: 50%;
+  margin: 0 auto;
+  border-radius: 5px;
+  position: absolute; /* positioned relative to parent (.position-relative) */
+  z-index: 1000;      /* ensure it appears above other elements */
+}
+/* Individual suggestion row */
+.suggestion-item {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+/* Hover state for suggestion row */
+.suggestion-item:hover {
+  background-color: #f1f1f1;
+}
+
+/* Title Card Custom Styling */
+.card-body h1 {
+  font-size: 2.2rem;
+  letter-spacing: 1px;
+}
+.card-body p {
+  font-size: 1rem;
+}
+
+
+
+/* /* =====================================================
+   RESPONSIVE MEDIA QUERIES
+   Purpose : Make the Weather App UI smooth and visible 
+             across all devices (Mobile, Tablet, Laptop, Desktop)
+   ===================================================== */
+
+/* Extra Small Devices (up to 480px) - Small phones */
+@media (max-width: 480px) {
+  .weather-card {
+    width: 100%;          /* Full width for small phones */
+    margin: 10px 0;
+    border-radius: 10px;
+  }
+
+  #cityInput {
+    width: 65%;           /* Input smaller to fit button */
+    font-size: 14px;
+  }
+  #searchBtn {
+    font-size: 14px;
+    padding: 0 12px;
+  }
+
+  .temperature {
+    font-size: 48px;      /* Reduce big temp size */
+  }
+  .degree {
+    font-size: 20px;
+  }
+  .celsius {
+    font-size: 16px;
+  }
+
+  #hourlyWeather {
+    gap: 8px;
+  }
+  .hour-item {
+    min-width: 70px;
+    padding: 6px 4px;
+  }
+  .hour-item img {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Small Devices (481px - 768px) - Phones and small tablets */
+@media (min-width: 481px) and (max-width: 768px) {
+  .weather-card {
+    width: 90%;
+  }
+
+  #cityInput {
+    width: 70%;
+    font-size: 15px;
+  }
+
+  .temperature {
+    font-size: 56px;
+  }
+  .degree {
+    font-size: 24px;
+  }
+  .celsius {
+    font-size: 18px;
+  }
+
+  .hour-item {
+    min-width: 75px;
+  }
+}
+
+/* Medium Devices (769px - 1024px) - Tablets and small laptops */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .weather-card {
+    width: 80%;
+  }
+
+  #cityInput {
+    width: 60%;
+    font-size: 16px;
+  }
+
+  .temperature {
+    font-size: 64px;
+  }
+
+  .hour-item {
+    min-width: 85px;
+  }
+}
+
+/* Large Devices (1025px - 1440px) - Laptops */
+@media (min-width: 1025px) and (max-width: 1440px) {
+  .weather-card {
+    width: 42rem;
+  }
+  .temperature {
+    font-size: 72px;
+  }
+}
+
+/* Extra Large Devices (1441px and up) - Desktops, TVs */
+@media (min-width: 1441px) {
+  .weather-card {
+    width: 45rem;
+  }
+  #cityInput {
+    width: 40%;
+  }
 }
